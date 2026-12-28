@@ -1,126 +1,69 @@
+const http = require('http');
 
-const express = require("express");
-const mongoose = require("mongoose");
+const PORT = 3000;
 
-const app = express();
+let data = 'Hello World';
 
-// Middleware
-app.use(express.json());
+const server = http.createServer((req, res) => {
 
-// MongoDB Connection
-mongoose.connect("mongodb://127.0.0.1:27017/StudentDB")
-    .then(() => console.log("MongoDB Connected Successfully"))
-    .catch((err) => console.log("MongoDB Error:", err));
+    console.log(`Request received: ${req.method} ${req.url}`);
 
-// Student Schema
-const studentSchema = new mongoose.Schema({
-    name: {
-        type: String,
-        required: true
-    },
-    age: {
-        type: Number,
-        required: true
-    },
-    course: {
-        type: String,
-        required: true
+    res.setHeader('Content-Type', 'text/plain');
+
+    // GET route
+    if (req.method === 'GET' && req.url === '/data') {
+        res.statusCode = 200;
+        res.end(data);
     }
-});
 
-// Student Model
-const Student = mongoose.model("Student", studentSchema);
+    // POST route
+    else if (req.method === 'POST' && req.url === '/data') {
 
-// Home Route
-app.get("/", (req, res) => {
-    res.send("Student REST API is Running");
-});
+        let body = '';
 
-// 1. POST - Add New Student
-app.post("/students", async (req, res) => {
-    try {
-        const student = new Student(req.body);
-        await student.save();
-
-        res.status(201).json({
-            message: "Student added successfully",
-            student: student
+        req.on('data', chunk => {
+            body += chunk;
         });
-    } catch (err) {
-        res.status(400).json({
-            error: err.message
+
+        req.on('end', () => {
+            data = body;
+            res.statusCode = 201;
+            res.end('Data created: ' + data);
         });
     }
-});
 
-// 2. GET - Retrieve All Students
-app.get("/students", async (req, res) => {
-    try {
-        const students = await Student.find();
+    // PUT route
+    else if (req.method === 'PUT' && req.url === '/data') {
 
-        res.status(200).json(students);
-    } catch (err) {
-        res.status(500).json({
-            error: err.message
+        let body = '';
+
+        req.on('data', chunk => {
+            body += chunk;
+        });
+
+        req.on('end', () => {
+            data = body;
+            res.statusCode = 200;
+            res.end('Data updated: ' + data);
         });
     }
-});
 
-// 3. PUT - Update Student By ID
-app.put("/students/:id", async (req, res) => {
-    try {
-        const student = await Student.findByIdAndUpdate(
-            req.params.id,
-            req.body,
-            {
-                new: true,
-                runValidators: true
-            }
-        );
+    // DELETE route
+    else if (req.method === 'DELETE' && req.url === '/data') {
 
-        if (!student) {
-            return res.status(404).json({
-                message: "Student not found"
-            });
-        }
-
-        res.status(200).json({
-            message: "Student updated successfully",
-            student: student
-        });
-    } catch (err) {
-        res.status(400).json({
-            error: err.message
-        });
+        data = '';
+        res.statusCode = 200;
+        res.end('Data deleted');
     }
-});
 
-// 4. DELETE - Delete Student By ID
-app.delete("/students/:id", async (req, res) => {
-    try {
-        const student = await Student.findByIdAndDelete(
-            req.params.id
-        );
-
-        if (!student) {
-            return res.status(404).json({
-                message: "Student not found"
-            });
-        }
-
-        res.status(200).json({
-            message: "Student deleted successfully"
-        });
-    } catch (err) {
-        res.status(400).json({
-            error: err.message
-        });
+    // Route not found
+    else {
+        res.statusCode = 404;
+        res.end('Route not found');
     }
+
 });
 
-// Start Server After MongoDB Connection
-mongoose.connection.once("open", () => {
-    app.listen(3000, () => {
-        console.log("Server running on port 3000");
-    });
+server.listen(PORT, () => {
+    console.log(`Server running at http://localhost:${PORT}`);
 });

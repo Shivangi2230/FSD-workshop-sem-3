@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Quiz</title>
+
+    <style>
+
+        body {
+            font-family: Arial;
+            background-color: beige;
+            margin: 30px;
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+            color: darkblue;
+        }
+
+        button {
+            display: block;
+            margin: 10px;
+            padding: 10px;
+            width: 400px;
+            cursor: pointer;
+        }
+
+        #timer {
+            color: red;
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <h1>Quiz</h1>
+
+    <h3>Student Details</h3>
+
+    Name:
+    <input type="text" id="name">
+
+    <br><br>
+
+    Roll No:
+    <input type="text" id="rollno">
+
+    <br><br>
+
+    Section:
+    <input type="text" id="section">
+
+    <hr>
+
+    <h2>Questions</h2>
+
+    <h3 id="timer">Time: 60</h3>
+
+
+    <!-- Question 1 -->
+
+    <div id="q1">
+
+        <p>1. What does DOM stand for?</p>
+
+        <button onclick="checkAnswer('A')">
+            Data Object Model
+        </button>
+
+        <button onclick="checkAnswer('B')">
+            Document Object Model
+        </button>
+
+        <button onclick="checkAnswer('C')">
+            Dynamic Object Model
+        </button>
+
+        <button onclick="checkAnswer('D')">
+            Document Orientation Model
+        </button>
+
+    </div>
+
+
+    <!-- Question 2 -->
+
+    <div id="q2" style="display:none;">
+
+        <p>2. What is the output of typeof null?</p>
+
+        <button onclick="checkAnswer('A')">
+            null
+        </button>
+
+        <button onclick="checkAnswer('B')">
+            undefined
+        </button>
+
+        <button onclick="checkAnswer('C')">
+            object
+        </button>
+
+        <button onclick="checkAnswer('D')">
+            number
+        </button>
+
+    </div>
+
+
+    <!-- Question 3 -->
+
+    <div id="q3" style="display:none;">
+
+        <p>3. What is the core role of a web server?</p>
+
+        <button onclick="checkAnswer('A')">
+            Manage user interface
+        </button>
+
+        <button onclick="checkAnswer('B')">
+            Execute animations
+        </button>
+
+        <button onclick="checkAnswer('C')">
+            Process client requests and serve web pages
+        </button>
+
+        <button onclick="checkAnswer('D')">
+            Perform form validation
+        </button>
+
+    </div>
+
+
+    <!-- Question 4 -->
+
+    <div id="q4" style="display:none;">
+
+        <p>4. What is the primary function of AJAX?</p>
+
+        <button onclick="checkAnswer('A')">
+            Define web page structure
+        </button>
+
+        <button onclick="checkAnswer('B')">
+            Style web pages
+        </button>
+
+        <button onclick="checkAnswer('C')">
+            Enable asynchronous communication
+        </button>
+
+        <button onclick="checkAnswer('D')">
+            Create database schemas
+        </button>
+
+    </div>
+
+
+    <!-- Question 5 -->
+
+    <div id="q5" style="display:none;">
+
+        <p>5. Which architecture separates Model, View and Controller?</p>
+
+        <button onclick="checkAnswer('A')">
+            Layered Architecture
+        </button>
+
+        <button onclick="checkAnswer('B')">
+            Client-Server Architecture
+        </button>
+
+        <button onclick="checkAnswer('C')">
+            Microservices Architecture
+        </button>
+
+        <button onclick="checkAnswer('D')">
+            MVC Architecture
+        </button>
+
+    </div>
+
+
+    <br>
+
+    <button id="next" onclick="nextQuestion()">
+        Next
+    </button>
+
+
+    <!-- JavaScript file -->
+
+    <script src="script.js"></script>
+
+</body>
+
+</html>
