@@ -18,7 +18,7 @@ function App() {
   const fetchDocuments = async () => {
     try {
       const response = await fetch(
-        "http://localhost:5000/api/documents"
+        "https://fsd-workshop-sem-3.onrender.com/api/documents"
       );
 
       const data = await response.json();
