@@ -6,12 +6,15 @@ require("dotenv").config();
 const app = express();
 
 // Middleware
-app.use(express.json());
 app.use(cors({
-    origin: "https://fsdproject-qf7vfgjtg-kasukabe-defence-group1.vercel.app",
-    methods: ["GET", "POST", "PUT", "DELETE"],
+    origin: [
+        "https://fsdproject-qf7vfgjtg-kasukabe-defence-group1.vercel.app"
+    ],
+    methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
     allowedHeaders: ["Content-Type"]
 }));
+app.use(express.json());
+
 
 
 // Test route
