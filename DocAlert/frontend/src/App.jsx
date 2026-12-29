@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from "react";
 import "./App.css";
 
@@ -22,13 +23,17 @@ function App() {
       const response = await fetch(API_URL);
 
       if (!response.ok) {
-        throw new Error("Could not fetch documents");
+        throw new Error("Server returned status " + response.status);
       }
 
       const data = await response.json();
+
+      console.log("Documents received:", data);
+
       setDocuments(data);
     } catch (error) {
       console.error("Fetch Error:", error);
+      alert("Dashboard Error: " + error.message);
     }
   };
 
@@ -56,7 +61,16 @@ function App() {
     return "Valid";
   };
 
-  // Add document to MongoDB
+  // Reset form
+  const resetForm = () => {
+    setName("");
+    setCategory("");
+    setIssueDate("");
+    setExpiryDate("");
+    setEditId(null);
+  };
+
+  // Add document
   const addDocument = async (e) => {
     e.preventDefault();
 
@@ -86,20 +100,17 @@ function App() {
 
       await fetchDocuments();
 
-      setName("");
-      setCategory("");
-      setIssueDate("");
-      setExpiryDate("");
+      resetForm();
       setShowForm(false);
 
       alert("Document added successfully!");
     } catch (error) {
       console.error("Add Document Error:", error);
-      alert("Error: " + error.message);
+      alert("Add Document Error: " + error.message);
     }
   };
 
-  // Update document in MongoDB
+  // Update document
   const updateDocument = async (e) => {
     e.preventDefault();
 
@@ -129,21 +140,17 @@ function App() {
 
       await fetchDocuments();
 
-      setName("");
-      setCategory("");
-      setIssueDate("");
-      setExpiryDate("");
-      setEditId(null);
+      resetForm();
       setShowForm(false);
 
       alert("Document updated successfully!");
     } catch (error) {
       console.error("Update Error:", error);
-      alert("Error: " + error.message);
+      alert("Update Error: " + error.message);
     }
   };
 
-  // Open document details for editing
+  // Open document for editing
   const editDocument = (doc) => {
     setEditId(doc._id);
     setName(doc.name);
@@ -153,7 +160,7 @@ function App() {
     setShowForm(true);
   };
 
-  // Delete document from MongoDB
+  // Delete document
   const deleteDocument = async (id) => {
     try {
       const response = await fetch(`${API_URL}/${id}`, {
@@ -173,11 +180,11 @@ function App() {
       alert("Document deleted successfully!");
     } catch (error) {
       console.error("Delete Error:", error);
-      alert("Error: " + error.message);
+      alert("Delete Error: " + error.message);
     }
   };
 
-  // Calculate dashboard counts
+  // Dashboard counts
   const valid = documents.filter(
     (doc) => getStatus(doc.expiryDate) === "Valid"
   ).length;
@@ -193,7 +200,7 @@ function App() {
     (doc) => getStatus(doc.expiryDate) === "Expired"
   ).length;
 
-  // Filter documents
+  // Search and filter documents
   const filteredDocuments = documents
     .filter((doc) =>
       doc.name.toLowerCase().includes(search.toLowerCase())
@@ -283,12 +290,10 @@ function App() {
 
             <button
               onClick={() => {
+                if (showForm) {
+                  resetForm();
+                }
                 setShowForm(!showForm);
-                setEditId(null);
-                setName("");
-                setCategory("");
-                setIssueDate("");
-                setExpiryDate("");
               }}
             >
               + Add Document
@@ -351,9 +356,10 @@ function App() {
             filteredDocuments.map((doc) => {
 
               const daysRemaining = Math.ceil(
-                (new Date(doc.expiryDate).setHours(0, 0, 0, 0) -
-                  new Date().setHours(0, 0, 0, 0)) /
-                  (1000 * 60 * 60 * 24)
+                (
+                  new Date(doc.expiryDate).setHours(0, 0, 0, 0) -
+                  new Date().setHours(0, 0, 0, 0)
+                ) / (1000 * 60 * 60 * 24)
               );
 
               return (
@@ -389,7 +395,6 @@ function App() {
                         ? "Expired"
                         : daysRemaining + " days"}
                     </p>
-
                   </div>
 
                   <div>
@@ -412,9 +417,7 @@ function App() {
           )}
 
         </div>
-
       </main>
-
     </div>
   );
 }
