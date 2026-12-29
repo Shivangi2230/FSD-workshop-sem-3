@@ -6,7 +6,9 @@ require("dotenv").config();
 const app = express();
 
 // Middleware
-app.use(cors());
+app.use(cors({
+    origin: "https://fsdproject-qf7vfgjtg-kasukabe-defence-group1.vercel.app"
+}));
 app.use(express.json());
 
 // Test route
