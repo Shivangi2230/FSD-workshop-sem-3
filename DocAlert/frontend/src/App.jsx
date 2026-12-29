@@ -2,6 +2,8 @@ import { useState, useEffect } from "react";
 import "./App.css";
 
 function App() {
+  const API_URL = "https://fsd-workshop-sem-3.onrender.com/api/documents";
+
   const [documents, setDocuments] = useState([]);
   const [showForm, setShowForm] = useState(false);
   const [search, setSearch] = useState("");
@@ -17,14 +19,16 @@ function App() {
   // Get documents from MongoDB
   const fetchDocuments = async () => {
     try {
-      const response = await fetch(
-        "https://fsd-workshop-sem-3.onrender.com/api/documents"
-      );
+      const response = await fetch(API_URL);
+
+      if (!response.ok) {
+        throw new Error("Could not fetch documents");
+      }
 
       const data = await response.json();
       setDocuments(data);
     } catch (error) {
-      console.log("Error fetching documents:", error);
+      console.error("Fetch Error:", error);
     }
   };
 
@@ -64,19 +68,20 @@ function App() {
     };
 
     try {
-      const response = await fetch(
-        "https://fsd-workshop-sem-3.onrender.com/api/documents",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify(newDocument),
-        }
-      );
+      const response = await fetch(API_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(newDocument),
+      });
+
+      const result = await response.json();
 
       if (!response.ok) {
-        throw new Error("Could not add document");
+        throw new Error(
+          result.error || result.message || "Could not add document"
+        );
       }
 
       await fetchDocuments();
@@ -89,82 +94,90 @@ function App() {
 
       alert("Document added successfully!");
     } catch (error) {
-      alert(error.message);
+      console.error("Add Document Error:", error);
+      alert("Error: " + error.message);
     }
   };
-// Update document in MongoDB
-const updateDocument = async (e) => {
-  e.preventDefault();
 
-  const updatedDocument = {
-    name,
-    category,
-    issueDate,
-    expiryDate,
-  };
+  // Update document in MongoDB
+  const updateDocument = async (e) => {
+    e.preventDefault();
 
-  try {
-    const response = await fetch(
-      `https://fsd-workshop-sem-3.onrender.com/api/documents/${editId}`,
-      {
+    const updatedDocument = {
+      name,
+      category,
+      issueDate,
+      expiryDate,
+    };
+
+    try {
+      const response = await fetch(`${API_URL}/${editId}`, {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
         },
         body: JSON.stringify(updatedDocument),
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          result.error || result.message || "Could not update document"
+        );
       }
-    );
 
-    if (!response.ok) {
-      throw new Error("Could not update document");
+      await fetchDocuments();
+
+      setName("");
+      setCategory("");
+      setIssueDate("");
+      setExpiryDate("");
+      setEditId(null);
+      setShowForm(false);
+
+      alert("Document updated successfully!");
+    } catch (error) {
+      console.error("Update Error:", error);
+      alert("Error: " + error.message);
     }
+  };
 
-    await fetchDocuments();
+  // Open document details for editing
+  const editDocument = (doc) => {
+    setEditId(doc._id);
+    setName(doc.name);
+    setCategory(doc.category);
+    setIssueDate(doc.issueDate.slice(0, 10));
+    setExpiryDate(doc.expiryDate.slice(0, 10));
+    setShowForm(true);
+  };
 
-    setName("");
-    setCategory("");
-    setIssueDate("");
-    setExpiryDate("");
-    setEditId(null);
-    setShowForm(false);
-
-    alert("Document updated successfully!");
-  } catch (error) {
-    alert(error.message);
-  }
-};
-
-// Open document details for editing
-const editDocument = (doc) => {
-  setEditId(doc._id);
-  setName(doc.name);
-  setCategory(doc.category);
-  setIssueDate(doc.issueDate.slice(0, 10));
-  setExpiryDate(doc.expiryDate.slice(0, 10));
-  setShowForm(true);
-};
   // Delete document from MongoDB
   const deleteDocument = async (id) => {
     try {
-      const response = await fetch(
-        `https://fsd-workshop-sem-3.onrender.com/api/documents/${id}`,
-        {
-          method: "DELETE",
-        }
-      );
+      const response = await fetch(`${API_URL}/${id}`, {
+        method: "DELETE",
+      });
+
+      const result = await response.json();
 
       if (!response.ok) {
-        throw new Error("Could not delete document");
+        throw new Error(
+          result.error || result.message || "Could not delete document"
+        );
       }
 
       await fetchDocuments();
 
       alert("Document deleted successfully!");
     } catch (error) {
-      alert(error.message);
+      console.error("Delete Error:", error);
+      alert("Error: " + error.message);
     }
   };
 
+  // Calculate dashboard counts
   const valid = documents.filter(
     (doc) => getStatus(doc.expiryDate) === "Valid"
   ).length;
@@ -179,6 +192,22 @@ const editDocument = (doc) => {
   const expired = documents.filter(
     (doc) => getStatus(doc.expiryDate) === "Expired"
   ).length;
+
+  // Filter documents
+  const filteredDocuments = documents
+    .filter((doc) =>
+      doc.name.toLowerCase().includes(search.toLowerCase())
+    )
+    .filter(
+      (doc) =>
+        filterCategory === "All" ||
+        doc.category === filterCategory
+    )
+    .filter(
+      (doc) =>
+        filterStatus === "All" ||
+        getStatus(doc.expiryDate) === filterStatus
+    );
 
   return (
     <div className="app">
@@ -219,38 +248,52 @@ const editDocument = (doc) => {
         <div className="document-section">
 
           <div className="section-heading">
-            <h2>My Documents</h2>
-            <select
-  value={filterCategory}
-  onChange={(e) => setFilterCategory(e.target.value)}
->
-  <option value="All">All Categories</option>
-  <option value="Identity">Identity</option>
-  <option value="Education">Education</option>
-  <option value="Financial">Financial</option>
-  <option value="Other">Other</option>
-</select>
-<select
-  value={filterStatus}
-  onChange={(e) => setFilterStatus(e.target.value)}
->
-  <option value="All">All Status</option>
-  <option value="Valid">Valid</option>
-  <option value="Upcoming">Upcoming</option>
-  <option value="Expiring">Expiring</option>
-  <option value="Critical">Critical</option>
-  <option value="Expired">Expired</option>
-</select>
-            <input
-  type="text"
-  placeholder="Search documents..."
-  value={search}
-  onChange={(e) => setSearch(e.target.value)}
-/>
 
-            <button onClick={() => setShowForm(!showForm)}>
+            <h2>My Documents</h2>
+
+            <select
+              value={filterCategory}
+              onChange={(e) => setFilterCategory(e.target.value)}
+            >
+              <option value="All">All Categories</option>
+              <option value="Identity">Identity</option>
+              <option value="Education">Education</option>
+              <option value="Financial">Financial</option>
+              <option value="Other">Other</option>
+            </select>
+
+            <select
+              value={filterStatus}
+              onChange={(e) => setFilterStatus(e.target.value)}
+            >
+              <option value="All">All Status</option>
+              <option value="Valid">Valid</option>
+              <option value="Upcoming">Upcoming</option>
+              <option value="Expiring">Expiring</option>
+              <option value="Critical">Critical</option>
+              <option value="Expired">Expired</option>
+            </select>
+
+            <input
+              type="text"
+              placeholder="Search documents..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+
+            <button
+              onClick={() => {
+                setShowForm(!showForm);
+                setEditId(null);
+                setName("");
+                setCategory("");
+                setIssueDate("");
+                setExpiryDate("");
+              }}
+            >
               + Add Document
             </button>
+
           </div>
 
           {showForm && (
@@ -291,81 +334,80 @@ const editDocument = (doc) => {
               />
 
               <button type="submit">
-  {editId ? "Update Document" : "Save Document"}
-</button>
-                
-              
+                {editId ? "Update Document" : "Save Document"}
+              </button>
 
             </form>
           )}
 
-          {documents.length === 0 ? (
+          {filteredDocuments.length === 0 ? (
+
             <p className="empty">
-              No documents added yet. Click Add Document to get started.
+              No documents found. Click Add Document to get started.
             </p>
+
           ) : (
 
-            documents
-  .filter((doc) =>
-    doc.name.toLowerCase().includes(search.toLowerCase())
-  )
-  .filter((doc) =>
-  filterCategory === "All" ||
-  doc.category === filterCategory
-)
-.filter((doc) =>
-  filterStatus === "All" ||
-  getStatus(doc.expiryDate) === filterStatus
-)
-.map((doc) => (
+            filteredDocuments.map((doc) => {
 
-  
+              const daysRemaining = Math.ceil(
+                (new Date(doc.expiryDate).setHours(0, 0, 0, 0) -
+                  new Date().setHours(0, 0, 0, 0)) /
+                  (1000 * 60 * 60 * 24)
+              );
 
-              <div className="document" key={doc._id}>
+              return (
+                <div className="document" key={doc._id}>
 
-                <div>
-                  <h3>{doc.name}</h3>
-                  <p>{doc.category}</p>
-                  <p>Issue Date: {doc.issueDate.slice(0, 10)}</p>
-                  <p>Expiry Date: {doc.expiryDate.slice(0, 10)}</p>
-                  <p><p>
-  Status:{" "}
-  <span className={`status ${getStatus(doc.expiryDate).toLowerCase()}`}>
-    {getStatus(doc.expiryDate)}
-  </span>
-</p></p>
-                  <p>
-  Remaining Days: {
-    Math.ceil(
-      (new Date(doc.expiryDate).setHours(0, 0, 0, 0) -
-      new Date().setHours(0, 0, 0, 0)) /
-      (1000 * 60 * 60 * 24)
-    ) < 0
-      ? "Expired"
-      : Math.ceil(
-          (new Date(doc.expiryDate).setHours(0, 0, 0, 0) -
-          new Date().setHours(0, 0, 0, 0)) /
-          (1000 * 60 * 60 * 24)
-        ) + " days"
-  }
-</p>
+                  <div>
+                    <h3>{doc.name}</h3>
+
+                    <p>{doc.category}</p>
+
+                    <p>
+                      Issue Date: {doc.issueDate.slice(0, 10)}
+                    </p>
+
+                    <p>
+                      Expiry Date: {doc.expiryDate.slice(0, 10)}
+                    </p>
+
+                    <p>
+                      Status:{" "}
+                      <span
+                        className={`status ${getStatus(
+                          doc.expiryDate
+                        ).toLowerCase()}`}
+                      >
+                        {getStatus(doc.expiryDate)}
+                      </span>
+                    </p>
+
+                    <p>
+                      Remaining Days:{" "}
+                      {daysRemaining < 0
+                        ? "Expired"
+                        : daysRemaining + " days"}
+                    </p>
+
+                  </div>
+
+                  <div>
+                    <button onClick={() => editDocument(doc)}>
+                      Edit
+                    </button>
+
+                    <button
+                      className="delete"
+                      onClick={() => deleteDocument(doc._id)}
+                    >
+                      Delete
+                    </button>
+                  </div>
+
                 </div>
-
-                <div>
-  <button onClick={() => editDocument(doc)}>
-    Edit
-  </button>
-
-  <button
-    className="delete"
-    onClick={() => deleteDocument(doc._id)}
-  >
-    Delete
-  </button>
-</div>
-              </div>
-
-            ))
+              );
+            })
 
           )}
 
