@@ -65,7 +65,7 @@ function App() {
 
     try {
       const response = await fetch(
-        "http://localhost:5000/api/documents",
+        "https://fsd-workshop-sem-3.onrender.com/api/documents",
         {
           method: "POST",
           headers: {
@@ -105,7 +105,7 @@ const updateDocument = async (e) => {
 
   try {
     const response = await fetch(
-      `http://localhost:5000/api/documents/${editId}`,
+      `https://fsd-workshop-sem-3.onrender.com/api/documents/${editId}`,
       {
         method: "PUT",
         headers: {
@@ -147,7 +147,7 @@ const editDocument = (doc) => {
   const deleteDocument = async (id) => {
     try {
       const response = await fetch(
-        `http://localhost:5000/api/documents/${id}`,
+        `https://fsd-workshop-sem-3.onrender.com/api/documents/${id}`,
         {
           method: "DELETE",
         }
